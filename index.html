@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cahier des charges — Refonte du site media Trigano VDL</title>
+  <style>
+    :root {
+      --cream: #f8f8f8;
+      --charcoal: #262626;
+      --soft-black: #0d0d0d;
+      --muted: #5f636e;
+      --pastel-blue: #dbe8ff;
+      --pastel-lilac: #ece5ff;
+      --pastel-mint: #ddf5eb;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(255, 255, 255, 0.55);
+      --overlay: linear-gradient(120deg, rgba(13, 13, 13, 0.28), rgba(38, 38, 38, 0.2), rgba(248, 248, 248, 0.1));
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-xl: 0 24px 80px rgba(13, 13, 13, 0.17);
+      --shadow-md: 0 10px 30px rgba(13, 13, 13, 0.1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      color: var(--soft-black);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    /* Header + global navigation */
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 50;
+      display: grid;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(16px);
+      color: var(--charcoal);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .brand-mark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #96b8ff, #b89cff);
+      box-shadow: 0 0 0 6px rgba(170, 180, 255, 0.18);
+    }
+
+    .controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--charcoal);
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(14px);
+      transition: transform 300ms ease-in-out, box-shadow 300ms ease-in-out, background 300ms ease-in-out;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 26px rgba(13, 13, 13, 0.18);
+      background: #fff;
+      outline: none;
+    }
+
+    .progress-wrap {
+      pointer-events: auto;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .track {
+      width: min(42vw, 460px);
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(13, 13, 13, 0.16);
+      overflow: hidden;
+    }
+
+    .bar {
+      width: 6.66%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8fb1ff, #c2adff);
+      transition: width 460ms var(--ease);
+    }
+
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(13, 13, 13, 0.23);
+      transition: transform 300ms ease-in-out, background-color 300ms ease-in-out;
+    }
+
+    .dot.active {
+      transform: scale(1.35);
+      background: #6f8ee8;
+    }
+
+    .counter {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 48px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Carousel area */
+    main.deck {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      transition: transform 820ms var(--ease);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+
+    section.slide {
+      position: relative;
+      flex: 0 0 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: clamp(90px, 8vw, 140px) clamp(20px, 6vw, 78px) clamp(60px, 7vw, 100px);
+      isolation: isolate;
+      background: var(--cream);
+    }
+
+    .bg {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      z-index: -2;
+      opacity: 0.3;
+      transform: scale(1.06) translate3d(0, 0, 0);
+      transition: transform 900ms var(--ease), filter 900ms var(--ease);
+      filter: saturate(105%);
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    .panel {
+      width: min(1120px, 100%);
+      border-radius: var(--radius-xl);
+      padding: clamp(22px, 3.4vw, 48px);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-xl);
+      display: grid;
+      gap: 14px;
+      transform: translateY(24px);
+      opacity: 0;
+      transition: transform 720ms var(--ease), opacity 540ms ease;
+    }
+
+    .slide.active .panel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero {
+      text-align: left;
+      align-items: start;
+      min-height: min(76vh, 800px);
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    .eyebrow {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      color: rgba(13, 13, 13, 0.6);
+      font-weight: 700;
+    }
+
+    h1,
+    h2 {
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      color: var(--soft-black);
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 640ms var(--ease), opacity 520ms ease;
+    }
+
+    .slide.active h1,
+    .slide.active h2,
+    .slide.active p,
+    .slide.active li,
+    .slide.active .tile,
+    .slide.active .node {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4.8rem);
+      font-weight: 760;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 3.6vw, 3.5rem);
+      font-weight: 720;
+    }
+
+    p,
+    li,
+    .tile,
+    .node {
+      font-size: clamp(1rem, 1.28vw, 1.3rem);
+      line-height: 1.45;
+      color: #181a1f;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: transform 620ms var(--ease), opacity 500ms ease;
+    }
+
+    .subtitle {
+      max-width: 68ch;
+      color: #353842;
+      font-size: clamp(1.05rem, 1.45vw, 1.34rem);
+    }
+
+    .strapline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-top: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(219, 232, 255, 0.72), rgba(236, 229, 255, 0.72));
+      color: #2a2f44;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .hero-media {
+      margin-top: 8px;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-height: 36vh;
+      object-fit: cover;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    ul.list {
+      display: grid;
+      gap: 10px;
+      padding-left: 1.1em;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .node {
+      background: rgba(255, 255, 255, 0.93);
+      border-radius: 999px;
+      padding: 10px 14px;
+      box-shadow: 0 6px 18px rgba(13, 13, 13, 0.08);
+      font-size: 0.98rem;
+      color: #1e2230;
+    }
+
+    .arrow {
+      color: #7a8bd1;
+      font-weight: 700;
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .tile {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 18px rgba(13, 13, 13, 0.08);
+      font-size: clamp(1rem, 1.2vw, 1.18rem);
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      color: #6173b4;
+      flex: 0 0 20px;
+    }
+
+    .wireframe {
+      margin-top: 8px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.92), rgba(250, 252, 255, 0.66));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 12px;
+      min-height: 280px;
+    }
+
+    .wf-header,
+    .wf-sidebar,
+    .wf-main,
+    .wf-chips,
+    .wf-cards {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(13, 13, 13, 0.04);
+      padding: 10px;
+      font-size: 0.88rem;
+      color: #303546;
+    }
+
+    .wf-header {
+      grid-column: 1 / -1;
+      background: rgba(219, 232, 255, 0.72);
+      font-weight: 650;
+    }
+
+    .wf-main {
+      display: grid;
+      gap: 10px;
+    }
+
+    .wf-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(236, 229, 255, 0.8);
+    }
+
+    .wf-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini {
+      border-radius: 10px;
+      min-height: 92px;
+      background: rgba(221, 245, 235, 0.7);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 12px;
+      left: 20px;
+      z-index: 40;
+      font-size: 0.74rem;
+      color: rgba(38, 38, 38, 0.65);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 16px rgba(13, 13, 13, 0.08);
+      backdrop-filter: blur(10px);
+      padding: 7px 12px;
+      pointer-events: none;
+    }
+
+    /* Stylized scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #9bb2ff rgba(13, 13, 13, 0.12);
+    }
+
+    *::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: rgba(13, 13, 13, 0.12);
+      border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #9bb2ff, #c5afff);
+      border-radius: 999px;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .topbar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+      }
+
+      .progress-wrap {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .track {
+        width: min(56vw, 280px);
+      }
+
+      main.deck {
+        flex-direction: column;
+        transform: none !important;
+        height: auto;
+      }
+
+      section.slide {
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding-top: 120px;
+      }
+
+      .panel {
+        min-height: calc(100vh - 170px);
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wireframe {
+        grid-template-columns: 1fr;
+      }
+
+      .wf-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      footer {
+        left: 12px;
+        right: 12px;
+        width: fit-content;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" aria-label="Navigation principale">
+    <div class="topbar-row">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Trigano VDL Media</div>
+      <div class="controls">
+        <button class="btn" id="prev" aria-label="Slide précédente">←</button>
+        <button class="btn" id="next" aria-label="Slide suivante">→</button>
+      </div>
+    </div>
+    <div class="progress-wrap" aria-label="Progression des slides">
+      <div class="track" aria-hidden="true"><div class="bar" id="bar"></div></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="counter" id="counter">01 / 15</div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <section class="slide active hero" data-slide="1">
+      <img class="bg" src="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel hero">
+        <span class="eyebrow">Product Launch Presentation</span>
+        <h1>Cahier des charges<br>Refonte du site media Trigano VDL</h1>
+        <p class="subtitle">Plateforme media multi-marques à destination des professionnels</p>
+        <img class="hero-media" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80" alt="Espace de travail premium" />
+        <p class="strapline">Expérience premium, efficacité opérationnelle, image de marque renforcée.</p>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="2">
+      <img class="bg" src="https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Contexte &amp; problématique</h2>
+        <p>Le site media actuel présente des limites importantes :</p>
+        <ul class="list">
+          <li>Ergonomie vieillissante</li>
+          <li>Navigation peu intuitive</li>
+          <li>Hiérarchisation insuffisante</li>
+          <li>Image non alignée avec les standards actuels</li>
+        </ul>
+        <p><strong>Objectif :</strong><br>Transformer cet outil en plateforme moderne, claire et efficace.</p>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="3">
+      <img class="bg" src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Vision du projet</h2>
+        <p>Créer une plateforme :</p>
+        <ul class="list">
+          <li>Multi-marques</li>
+          <li>Sécurisée</li>
+          <li>Fonctionnelle</li>
+          <li>Rapide</li>
+          <li>Évolutive</li>
+          <li>UX irréprochable</li>
+        </ul>
+        <p>Positionnement : outil professionnel premium et élégant.</p>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="4">
+      <img class="bg" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Publics &amp; usages</h2>
+        <div class="grid">
+          <div class="tile">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V8l7-4 7 4v13"/></svg>
+            Concessions
+          </div>
+          <div class="tile">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M6 17V7h12v10M9 11h6"/></svg>
+            Presse spécialisée
+          </div>
+          <div class="tile">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4zM8 10h8M8 14h5"/></svg>
+            Presse généraliste
+          </div>
+          <div class="tile">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 20c1.5-3 4-5 7-5s5.5 2 7 5"/></svg>
+            Salariés Trigano
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="5">
+      <img class="bg" src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Accès &amp; sécurité</h2>
+        <ul class="list">
+          <li>Site 100% privé</li>
+          <li>Accès par identifiant</li>
+          <li>Gestion des droits</li>
+          <li>Contrôle de diffusion</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="6">
+      <img class="bg" src="https://images.unsplash.com/photo-1516116216624-53e697fedbea?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Architecture générale</h2>
+        <div class="flow">
+          <span class="node">Connexion</span><span class="arrow">→</span>
+          <span class="node">Choix marque</span><span class="arrow">→</span>
+          <span class="node">Page marque</span><span class="arrow">→</span>
+          <span class="node">Catégories</span><span class="arrow">→</span>
+          <span class="node">Contenus</span><span class="arrow">→</span>
+          <span class="node">Packs</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="7">
+      <img class="bg" src="https://images.unsplash.com/photo-1558655146-364adaf1fcc9?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Arborescence cible</h2>
+        <div class="flow">
+          <span class="node">Accueil</span><span class="arrow">→</span>
+          <span class="node">Marque</span><span class="arrow">→</span>
+          <span class="node">Catalogues</span><span class="arrow">→</span>
+          <span class="node">Dossiers presse</span><span class="arrow">→</span>
+          <span class="node">Photos HD</span><span class="arrow">→</span>
+          <span class="node">Vidéos</span><span class="arrow">→</span>
+          <span class="node">Logos</span><span class="arrow">→</span>
+          <span class="node">Implantations</span><span class="arrow">→</span>
+          <span class="node">Outil fiche prix</span>
+        </div>
+        <p>Filtre millésime global.</p>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="8">
+      <img class="bg" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Fonctionnalités clés</h2>
+        <ul class="list">
+          <li>Recherche intelligente</li>
+          <li>Filtres dynamiques</li>
+          <li>Sélection multiple</li>
+          <li>Téléchargement groupé</li>
+          <li>Packs media</li>
+          <li>Responsive</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="9">
+      <img class="bg" src="https://images.unsplash.com/photo-1586880244406-556ebe35f282?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Logique de packs</h2>
+        <ul class="list">
+          <li>Par marque</li>
+          <li>Par gamme</li>
+          <li>Par modèle</li>
+          <li>Par événement</li>
+          <li>Par millésime</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="10">
+      <img class="bg" src="https://images.unsplash.com/photo-1522252234503-e356532cafd5?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel hero">
+        <span class="eyebrow">Configuration &amp; export</span>
+        <h2>Outil fiche prix</h2>
+        <ul class="list">
+          <li>Intégré</li>
+          <li>Accès restreint</li>
+          <li>Export PDF</li>
+        </ul>
+        <img class="hero-media" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80" alt="Mockup outil de configuration" />
+      </article>
+    </section>
+
+    <section class="slide" data-slide="11">
+      <img class="bg" src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Multilinguisme</h2>
+        <p>FR / EN / DE / IT<br>Conservation du contexte.</p>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="12">
+      <img class="bg" src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Wireframe cible</h2>
+        <div class="wireframe">
+          <div class="wf-header">Header</div>
+          <div class="wf-sidebar">Sidebar</div>
+          <div class="wf-main">
+            <div>Zone centrale</div>
+            <div class="wf-chips">
+              <span class="chip">Filtres chips</span>
+              <span class="chip">Filtres chips</span>
+              <span class="chip">Filtres chips</span>
+            </div>
+            <div class="wf-cards" aria-label="Cartes modernes">
+              <div class="mini"></div>
+              <div class="mini"></div>
+              <div class="mini"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="13">
+      <img class="bg" src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Direction UI / UX</h2>
+        <ul class="list">
+          <li>Design premium</li>
+          <li>Micro-interactions</li>
+          <li>Hover states</li>
+          <li>Transitions fluides</li>
+          <li>Hiérarchie forte</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="14">
+      <img class="bg" src="https://images.unsplash.com/photo-1551281044-8b4c0a1d7f8f?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel">
+        <h2>Administration &amp; évolutivité</h2>
+        <ul class="list">
+          <li>Ajout contenus</li>
+          <li>Gestion droits</li>
+          <li>Ajout marques</li>
+          <li>Évolutivité</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="slide" data-slide="15">
+      <img class="bg" src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2200&q=80" alt="" />
+      <div class="bg-overlay"></div>
+      <article class="panel hero">
+        <span class="eyebrow">Go-to-market package</span>
+        <h2>Livrables attendus</h2>
+        <ul class="list">
+          <li>UX complète</li>
+          <li>UI design</li>
+          <li>Design system</li>
+          <li>Prototype</li>
+          <li>Développement</li>
+          <li>Planning</li>
+        </ul>
+        <p class="strapline">Un cadre robuste pour un lancement digital premium et scalable.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>Trigano VDL Media — Présentation immersive du cahier des charges.</footer>
+
+  <script>
+    (() => {
+      const deck = document.getElementById('deck');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsWrap = document.getElementById('dots');
+      const bar = document.getElementById('bar');
+      const counter = document.getElementById('counter');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const total = slides.length;
+      const mobileBreakpoint = 980;
+      const isDesktop = () => window.innerWidth > mobileBreakpoint;
+      let index = 0;
+      let lock = false;
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      for (let i = 0; i < total; i += 1) {
+        const dot = document.createElement('span');
+        dot.className = `dot${i === 0 ? ' active' : ''}`;
+        dotsWrap.appendChild(dot);
+      }
+      const dots = Array.from(dotsWrap.children);
+
+      const formatNumber = (n) => String(n).padStart(2, '0');
+
+      const update = (targetIndex, syncScroll = false) => {
+        index = Math.max(0, Math.min(total - 1, targetIndex));
+        const progress = ((index + 1) / total) * 100;
+
+        if (isDesktop()) {
+          deck.style.transform = `translate3d(${-index * 100}vw, 0, 0)`;
+        } else if (syncScroll) {
+          slides[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        slides.forEach((slide, i) => {
+          const active = i === index;
+          slide.classList.toggle('active', active);
+          const bg = slide.querySelector('.bg');
+          if (bg) {
+            bg.style.transform = active ? 'scale(1.08) translate3d(-1.2%, 0, 0)' : 'scale(1.04) translate3d(0, 0, 0)';
+          }
+        });
+
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+        bar.style.width = `${progress}%`;
+        counter.textContent = `${formatNumber(index + 1)} / ${formatNumber(total)}`;
+      };
+
+      const move = (delta) => {
+        if (lock) return;
+        lock = true;
+        update(index + delta, true);
+        window.setTimeout(() => {
+          lock = false;
+        }, 500);
+      };
+
+      prev.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') move(-1);
+        if (event.key === 'ArrowRight') move(1);
+      });
+
+      window.addEventListener('wheel', (event) => {
+        if (!isDesktop()) return;
+        if (Math.abs(event.deltaY) < 18 && Math.abs(event.deltaX) < 18) return;
+        event.preventDefault();
+        move((event.deltaY + event.deltaX) > 0 ? 1 : -1);
+      }, { passive: false });
+
+      // Swipe support for touch navigation on mobile and tablets
+      window.addEventListener('touchstart', (event) => {
+        const point = event.changedTouches[0];
+        touchStartX = point.clientX;
+        touchStartY = point.clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchend', (event) => {
+        const point = event.changedTouches[0];
+        const deltaX = point.clientX - touchStartX;
+        const deltaY = point.clientY - touchStartY;
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 42) {
+          move(deltaX < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      const observer = new IntersectionObserver((entries) => {
+        if (isDesktop()) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+            const newIndex = slides.indexOf(entry.target);
+            if (newIndex >= 0) update(newIndex, false);
+          }
+        });
+      }, { threshold: [0.65] });
+
+      slides.forEach((slide) => observer.observe(slide));
+      window.addEventListener('resize', () => update(index));
+      update(0);
+    })();
+  </script>
+</body>
+</html>
