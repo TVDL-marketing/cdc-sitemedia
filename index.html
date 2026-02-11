@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cahier des charges - Trigano VDL</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --text: #101218;
+      --muted: #525866;
+      --accent: #1f6fff;
+      --card: rgba(255, 255, 255, 0.78);
+      --glass: blur(14px);
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --radius: 24px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      position: relative;
+    }
+
+    .deck {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      transition: transform 0.9s var(--ease);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 100vw;
+      height: 100vh;
+      padding: clamp(24px, 6vw, 88px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.95), rgba(245, 246, 248, 0.7) 45%, rgba(245, 246, 248, 1) 100%);
+    }
+
+    .slide-bg {
+      position: absolute;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
+      object-fit: cover;
+      opacity: 0.18;
+      transform: scale(1.05);
+      transition: transform 1s var(--ease);
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom right, rgba(245, 246, 248, 0.58), rgba(245, 246, 248, 0.83));
+      z-index: -1;
+    }
+
+    .content {
+      width: min(1080px, 100%);
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 48px);
+      transform: translateY(26px);
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.8s var(--ease);
+    }
+
+    .slide.active .content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1, h2 {
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      margin-bottom: 18px;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: transform 0.7s var(--ease), opacity 0.55s ease;
+    }
+
+    .slide.active h1,
+    .slide.active h2 {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4.35rem);
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 4vw, 3.4rem);
+      font-weight: 650;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 1.55vw, 1.35rem);
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+
+    .spaced {
+      display: grid;
+      gap: 14px;
+      color: #1a1f2d;
+      font-size: clamp(1.05rem, 1.6vw, 1.36rem);
+      line-height: 1.45;
+    }
+
+    .spaced ul {
+      padding-left: 1.15em;
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: clamp(0.95rem, 1.8vw, 1.34rem);
+      color: #182132;
+      margin-top: 10px;
+    }
+
+    .node {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .arrow {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .tile {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 18px 20px;
+      border-radius: 18px;
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      box-shadow: 0 10px 18px rgba(9, 16, 33, 0.08);
+    }
+
+    .wireframe {
+      margin-top: 18px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.74));
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 12px;
+      min-height: 280px;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      background: rgba(31, 111, 255, 0.11);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+
+    .sidebar,
+    .center,
+    .chips,
+    .cards {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 12px;
+    }
+
+    .sidebar {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .center {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      background: rgba(31, 111, 255, 0.12);
+      color: #0e2d71;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 124px;
+    }
+
+    .card-mini {
+      border-radius: 10px;
+      background: rgba(240, 245, 255, 0.95);
+      min-height: 90px;
+    }
+
+    .nav {
+      position: fixed;
+      inset: auto 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(14, 26, 48, 0.15);
+      font-size: 1.2rem;
+      color: #1c2637;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-2px);
+      background: #fff;
+      outline: none;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 24px rgba(14, 26, 48, 0.1);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.22);
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .dot.active {
+      transform: scale(1.35);
+      background: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      html, body {
+        overflow: auto;
+      }
+
+      .deck {
+        flex-direction: column;
+        height: auto;
+        transform: none !important;
+      }
+
+      .slide {
+        flex: 0 0 auto;
+        width: 100%;
+        min-height: 100vh;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wireframe {
+        grid-template-columns: 1fr;
+      }
+
+      .cards {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav {
+        right: 12px;
+        left: auto;
+        bottom: 12px;
+        gap: 10px;
+      }
+
+      .dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide active">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content">
+        <h1>Cahier des charges<br>Refonte du site media Trigano VDL</h1>
+        <p class="subtitle">Plateforme media multi-marques à destination des professionnels</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Contexte &amp; problématique</h2>
+        <p>Le site media actuel présente des limites importantes :</p>
+        <ul>
+          <li>Ergonomie vieillissante</li>
+          <li>Navigation peu intuitive</li>
+          <li>Hiérarchisation insuffisante</li>
+          <li>Image non alignée avec les standards actuels</li>
+        </ul>
+        <p><strong>Objectif :</strong><br>Transformer cet outil en plateforme moderne, claire et efficace.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Vision du projet</h2>
+        <p>Créer une plateforme :</p>
+        <ul>
+          <li>Multi-marques</li>
+          <li>Sécurisée</li>
+          <li>Fonctionnelle</li>
+          <li>Rapide</li>
+          <li>Évolutive</li>
+          <li>UX irréprochable</li>
+        </ul>
+        <p>Positionnement : outil professionnel premium et élégant.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Publics &amp; usages</h2>
+        <div class="grid">
+          <div class="tile">Concessions</div>
+          <div class="tile">Presse spécialisée</div>
+          <div class="tile">Presse généraliste</div>
+          <div class="tile">Salariés Trigano</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Accès &amp; sécurité</h2>
+        <ul>
+          <li>Site 100% privé</li>
+          <li>Accès par identifiant</li>
+          <li>Gestion des droits</li>
+          <li>Contrôle de diffusion</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Architecture générale</h2>
+        <div class="flow">
+          <span class="node">Connexion</span><span class="arrow">→</span>
+          <span class="node">Choix marque</span><span class="arrow">→</span>
+          <span class="node">Page marque</span><span class="arrow">→</span>
+          <span class="node">Catégories</span><span class="arrow">→</span>
+          <span class="node">Contenus</span><span class="arrow">→</span>
+          <span class="node">Packs</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Arborescence cible</h2>
+        <div class="flow">
+          <span class="node">Accueil</span><span class="arrow">→</span>
+          <span class="node">Marque</span><span class="arrow">→</span>
+          <span class="node">Catalogues</span><span class="arrow">→</span>
+          <span class="node">Dossiers presse</span><span class="arrow">→</span>
+          <span class="node">Photos HD</span><span class="arrow">→</span>
+          <span class="node">Vidéos</span><span class="arrow">→</span>
+          <span class="node">Logos</span><span class="arrow">→</span>
+          <span class="node">Implantations</span><span class="arrow">→</span>
+          <span class="node">Outil fiche prix</span>
+        </div>
+        <p>Filtre millésime global.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Fonctionnalités clés</h2>
+        <ul>
+          <li>Recherche intelligente</li>
+          <li>Filtres dynamiques</li>
+          <li>Sélection multiple</li>
+          <li>Téléchargement groupé</li>
+          <li>Packs media</li>
+          <li>Responsive</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Logique de packs</h2>
+        <ul>
+          <li>Par marque</li>
+          <li>Par gamme</li>
+          <li>Par modèle</li>
+          <li>Par événement</li>
+          <li>Par millésime</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Outil fiche prix</h2>
+        <ul>
+          <li>Intégré</li>
+          <li>Accès restreint</li>
+          <li>Export PDF</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Multilinguisme</h2>
+        <p>FR / EN / DE / IT<br>Conservation du contexte.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Wireframe cible</h2>
+        <div class="wireframe">
+          <div class="header">Header</div>
+          <div class="sidebar">Sidebar</div>
+          <div class="center">
+            <div>Zone centrale</div>
+            <div class="chips">
+              <span class="chip">Filtres chips</span>
+              <span class="chip">Filtres chips</span>
+              <span class="chip">Filtres chips</span>
+            </div>
+            <div class="cards">
+              <div class="card-mini" aria-label="Cartes modernes"></div>
+              <div class="card-mini" aria-label="Cartes modernes"></div>
+              <div class="card-mini" aria-label="Cartes modernes"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Direction UI / UX</h2>
+        <ul>
+          <li>Design premium</li>
+          <li>Micro-interactions</li>
+          <li>Hover states</li>
+          <li>Transitions fluides</li>
+          <li>Hiérarchie forte</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Administration &amp; évolutivité</h2>
+        <ul>
+          <li>Ajout contenus</li>
+          <li>Gestion droits</li>
+          <li>Ajout marques</li>
+          <li>Évolutivité</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img class="slide-bg" src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1800&q=80" alt="" />
+      <div class="content spaced">
+        <h2>Livrables attendus</h2>
+        <ul>
+          <li>UX complète</li>
+          <li>UI design</li>
+          <li>Design system</li>
+          <li>Prototype</li>
+          <li>Développement</li>
+          <li>Planning</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Navigation slides">
+    <button class="btn" id="prev" aria-label="Slide précédente">←</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="btn" id="next" aria-label="Slide suivante">→</button>
+  </nav>
+
+  <script>
+    (() => {
+      const deck = document.getElementById('deck');
+      const slides = [...document.querySelectorAll('.slide')];
+      const dotsWrap = document.getElementById('dots');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const isDesktop = () => window.matchMedia('(min-width: 901px)').matches;
+      let index = 0;
+      let locked = false;
+
+      slides.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.className = `dot${i === 0 ? ' active' : ''}`;
+        dotsWrap.appendChild(d);
+      });
+      const dots = [...dotsWrap.children];
+
+      const paint = (to) => {
+        index = Math.max(0, Math.min(slides.length - 1, to));
+        if (isDesktop()) {
+          deck.style.transform = `translate3d(${-index * 100}vw, 0, 0)`;
+        }
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === index);
+          const bg = slide.querySelector('.slide-bg');
+          if (bg) {
+            bg.style.transform = i === index ? 'scale(1.08) translateX(-1.2%)' : 'scale(1.02)';
+          }
+        });
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      };
+
+      const go = (step) => {
+        if (locked) return;
+        locked = true;
+        paint(index + step);
+        setTimeout(() => { locked = false; }, 600);
+      };
+
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') go(1);
+        if (e.key === 'ArrowLeft') go(-1);
+      });
+
+      let wheelTimeout;
+      window.addEventListener('wheel', (e) => {
+        if (!isDesktop()) return;
+        if (Math.abs(e.deltaY) < 20) return;
+        e.preventDefault();
+        clearTimeout(wheelTimeout);
+        wheelTimeout = setTimeout(() => go(e.deltaY > 0 ? 1 : -1), 10);
+      }, { passive: false });
+
+      const mobileObserver = new IntersectionObserver((entries) => {
+        if (isDesktop()) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+            const i = slides.indexOf(entry.target);
+            if (i >= 0) {
+              index = i;
+              slides.forEach((slide, sIndex) => slide.classList.toggle('active', sIndex === i));
+            }
+          }
+        });
+      }, { threshold: [0.6] });
+      slides.forEach((slide) => mobileObserver.observe(slide));
+
+      window.addEventListener('resize', () => paint(index));
+      paint(0);
+    })();
+  </script>
+</body>
+</html>
